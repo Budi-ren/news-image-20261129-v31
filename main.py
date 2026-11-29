@@ -14,6 +14,9 @@ import base64
 import os
 import sys
 
+_PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+_MAX_BYTES = 1_048_576  # competition cap: entry image at most 1 MiB
+
 
 def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +27,10 @@ def main() -> int:
     with open(src, "r", encoding="ascii") as f:
         b64 = f.read()
     data = base64.b64decode(b64)
+    if not data.startswith(_PNG_SIGNATURE):
+        raise SystemExit("entry.png.b64 does not decode to a PNG image")
+    if len(data) > _MAX_BYTES:
+        raise SystemExit("decoded entry.png exceeds the 1 MiB cap")
     with open(dst, "wb") as f:
         f.write(data)
     return 0
